@@ -13,7 +13,7 @@ const links = [
   { id: "promociones", label: "Promos" },
   { id: "opciones", label: "Opciones" },
   { id: "nosotros", label: "Nosotros" },
-  { id: "ubicacion", label: "Ubicación" },
+  { id: "resenas", label: "Reseñas" },
 ];
 
 export function Header() {
@@ -48,7 +48,7 @@ export function Header() {
         </button>
 
         <div className="flex items-center gap-2">
-          <nav className="mr-2 hidden items-center xl:flex" aria-label="Secciones">
+          <nav className={`mr-2 hidden items-center ${solid ? "xl:flex" : ""}`} aria-label="Secciones">
             {links.map((l) => (
               <button
                 key={l.id}
@@ -64,7 +64,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-warm text-choco shadow-[0_6px_18px_-8px_rgba(53,23,15,0.6)] xl:hidden"
+            className={`h-11 w-11 items-center justify-center rounded-full bg-warm text-choco shadow-[0_6px_18px_-8px_rgba(53,23,15,0.6)] xl:hidden ${solid ? "inline-flex" : "hidden"}`}
             aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={menuOpen}
           >

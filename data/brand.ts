@@ -42,8 +42,8 @@ export const brand = {
     { name: "PedidosYa", url: "" },
   ],
 
-  /** Enlace "Pedir reseñas" del perfil de Google. Vacío = no se muestra. */
-  googleReviewUrl: "",
+  /** Abre "Escribir una reseña" en la ficha de Google del local. Vacío = no se muestra. */
+  googleReviewUrl: "https://search.google.com/local/writereview?placeid=ChIJG6zlKl-lvJURW-7U8I3KxdY",
 
   /** Ej: [{ days: "Lunes a jueves", time: "12 a 00 hs" }]. Vacío = no se muestra. */
   hours: [] as { days: string; time: string }[],
