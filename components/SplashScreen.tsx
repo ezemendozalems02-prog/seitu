@@ -32,7 +32,7 @@ export function SplashScreen() {
           exit={{ opacity: 0, transition: { duration: 0.4 } }}
           aria-hidden="true"
         >
-          <Logo height={96} tone="light" className="items-center" />
+          <Logo height={180} tone="light" className="items-center" />
         </motion.div>
       )}
     </AnimatePresence>

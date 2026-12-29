@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Ícono provisorio: reemplazar por el logo original (app/icon.png o app/icon.svg) -->
-  <rect width="64" height="64" rx="15" fill="#542416"/>
-  <path d="M20 32h24L32 55z" fill="#C99A53"/>
-  <path d="M17 30a15 15 0 0 1 30 0c0 2-1.500 3.500-3.500 3.500h-23C18.500 33.500 17 32 17 30z" fill="#FFF4E6"/>
-</svg>

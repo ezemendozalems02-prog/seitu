@@ -12,11 +12,11 @@ export const brand = {
   closing: "Un sabor para cada momento.",
 
   /**
-   * LOGO ORIGINAL: guardá el archivo en /public (ej. public/logo.png) y poné acá "/logo.png".
+   * LOGO ORIGINAL (archivo en /public).
    * Se usa en encabezado, portada, footer y pantalla de carga.
-   * Vacío = se muestra el nombre escrito, como espacio provisorio.
+   * Vacío = se muestra el nombre escrito.
    */
-  logo: "",
+  logo: "/logo.webp",
   /** Versión del logo para fondos oscuros (opcional). Vacío = usa `logo`. */
   logoOnDark: "",
   /** Imagen de la vista previa al compartir el enlace (1200 x 630). */

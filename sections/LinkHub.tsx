@@ -59,11 +59,9 @@ export function LinkHub() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="flex w-full max-w-[27rem] flex-col items-center text-center"
       >
-        <div className="flex h-[6.5rem] w-[6.5rem] items-center justify-center overflow-hidden rounded-full bg-warm shadow-[0_18px_40px_-14px_rgba(0,0,0,0.7)] outline outline-1 outline-offset-4 outline-gold">
-          <Logo height={brand.logo ? 80 : 46} className="max-w-[5.4rem] items-center" />
-        </div>
-        <h1 className="mt-5 font-display text-[1.9rem] font-semibold leading-tight sm:text-4xl">{brand.name}</h1>
-        <p className="mt-1 text-pretty text-[0.98rem] leading-snug text-cream">{brand.headline}</p>
+        <Logo height={150} className="drop-shadow-[0_18px_24px_rgba(0,0,0,0.55)]" />
+        <h1 className="sr-only">{brand.fullName}</h1>
+        <p className="mt-4 text-pretty text-[0.98rem] leading-snug text-cream">{brand.headline}</p>
       </motion.div>
 
       <ul className="mt-6 grid w-full max-w-[27rem] gap-2.5">

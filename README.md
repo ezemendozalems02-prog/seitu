@@ -17,8 +17,7 @@ se arma como un mensaje de WhatsApp que envía el propio cliente.
 
 ## Pendiente antes de publicar
 
-- **Logo:** guardar el original en `public/` y completar `logo` en `data/brand.ts`. Reemplazar también
-  `app/icon.svg` (favicon) y `public/compartir.jpg` (vista previa del enlace, 1200 x 630).
+- **Logo:** cargado (`public/logo.webp`, `app/icon.png`, `app/apple-icon.png`, `public/compartir.jpg`).
 - **Precios:** cargar los oficiales en `PRICES` y pasar `DEMO_PRICES` a `false`.
 - **Envío:** `delivery.fee` en `null` muestra "A confirmar". Poner el importe para sumarlo al total.
 - **Horarios, Rappi y PedidosYa:** no se muestran (o figuran sin enlace) hasta completarlos.

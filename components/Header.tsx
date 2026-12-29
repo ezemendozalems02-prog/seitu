@@ -44,7 +44,7 @@ export function Header() {
           aria-label="Volver al inicio"
           tabIndex={solid ? 0 : -1}
         >
-          <Logo height={40} />
+          <Logo height={52} />
         </button>
 
         <div className="flex items-center gap-2">

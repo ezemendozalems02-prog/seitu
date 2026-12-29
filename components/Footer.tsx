@@ -21,7 +21,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_1fr_1fr]">
           <div className="col-span-2 md:col-span-1">
-            <Logo height={72} tone="light" />
+            <Logo height={112} tone="light" />
             <p className="mt-4 text-sm font-semibold uppercase">{brand.tagline}</p>
             <a href={brand.mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block max-w-xs leading-relaxed text-beige transition hover:text-cream">
               {brand.address}
