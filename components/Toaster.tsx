@@ -15,7 +15,7 @@ export function Toaster() {
       <AnimatePresence initial={false}>
         {toasts.map((t) => {
           const Icon = t.tone === "success" ? CheckCircle2 : t.tone === "warning" ? AlertCircle : Info;
-          const color = t.tone === "success" ? "text-wa" : t.tone === "warning" ? "text-gold" : "text-brand-blue";
+          const color = t.tone === "success" ? "text-wa" : t.tone === "warning" ? "text-gold" : "text-beige";
           return (
             <motion.div
               key={t.id}
@@ -24,7 +24,7 @@ export function Toaster() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border border-white/10 bg-ink-3/95 py-3 pl-3.5 pr-2 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+              className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-choco-dark py-3 pl-3.5 pr-2 shadow-[0_18px_40px_-12px_rgba(53,23,15,0.9)]"
               role="status"
             >
               <Icon size={19} className={`shrink-0 ${color}`} />
@@ -36,7 +36,7 @@ export function Toaster() {
                     t.action?.onClick();
                     dismissToast(t.id);
                   }}
-                  className="shrink-0 rounded-full bg-cream px-3 py-1.5 text-[0.72rem] font-bold text-ink"
+                  className="shrink-0 rounded-full bg-cream px-3 py-1.5 text-[0.72rem] font-bold text-choco"
                 >
                   {t.action.label}
                 </button>

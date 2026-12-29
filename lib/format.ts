@@ -8,11 +8,14 @@ export function formatPrice(value: number): string {
   return `${sign}$${digits}`;
 }
 
-/** Arma la URL de una foto. Acepta un ID de Unsplash o una ruta local ("/fotos/x.jpg"). */
+/**
+ * Arma la URL de una foto. Acepta un ID de Unsplash o una ruta local ("/fotos/x.jpg").
+ * `sat` y `sepia` dan a todas las fotos de Unsplash el mismo tono cálido.
+ */
 export function photoUrl(image: string, width = 800, height?: number): string {
   if (image.startsWith("/") || image.startsWith("http")) return image;
   const h = height ? `&h=${height}` : "";
-  return `https://images.unsplash.com/photo-${image}?auto=format&fit=crop&w=${width}${h}&q=72`;
+  return `https://images.unsplash.com/photo-${image}?auto=format&fit=crop&w=${width}${h}&q=70&sat=-8&sepia=12`;
 }
 
 export function photoSrcSet(image: string, widths: number[], ratio?: number): string | undefined {

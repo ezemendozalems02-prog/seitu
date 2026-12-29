@@ -3,11 +3,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
-import { business } from "@/data/config";
 
-const KEY = "monte-carlo:splash";
+const KEY = "sei-tu-virreyes:splash";
 
-/** Entrada sutil con el logo. Se muestra una vez por sesión. */
+/** Entrada breve con el logo. Se muestra una vez por sesión. */
 export function SplashScreen() {
   const [visible, setVisible] = useState(true);
 
@@ -19,7 +18,7 @@ export function SplashScreen() {
     } catch {
       /* ignorar */
     }
-    const t = window.setTimeout(() => setVisible(false), seen ? 0 : 1250);
+    const t = window.setTimeout(() => setVisible(false), seen ? 0 : 800);
     return () => window.clearTimeout(t);
   }, []);
 
@@ -28,29 +27,12 @@ export function SplashScreen() {
       {visible && (
         <motion.div
           key="splash"
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-choco"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.4 } }}
           aria-hidden="true"
         >
-          <div className="ambient left-1/2 top-1/2 h-64 w-64 -translate-x-[70%] -translate-y-1/2 bg-brand-blue" />
-          <div className="ambient left-1/2 top-1/2 h-64 w-64 -translate-x-[30%] -translate-y-1/2 bg-brand-pink" />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.86 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <Logo size={92} />
-          </motion.div>
-          <motion.p
-            initial={{ opacity: 0, y: 8, letterSpacing: "0.5em" }}
-            animate={{ opacity: 1, y: 0, letterSpacing: "0.32em" }}
-            transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mt-6 font-display text-2xl uppercase text-cream"
-          >
-            {business.name}
-          </motion.p>
+          <Logo height={96} tone="light" className="items-center" />
         </motion.div>
       )}
     </AnimatePresence>

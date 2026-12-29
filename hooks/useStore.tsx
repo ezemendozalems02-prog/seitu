@@ -16,12 +16,13 @@ import {
   cartSubtotal,
   emptyCustomer,
   itemCount,
+  replaceItem,
   sanitizeCart,
   setItemQty,
   shippingCost,
 } from "@/lib/order";
 
-const STORAGE_KEY = "monte-carlo:cart:v1";
+const STORAGE_KEY = "sei-tu-virreyes:cart:v1";
 
 export interface Toast {
   id: number;
@@ -43,6 +44,7 @@ interface StoreValue {
   customer: CustomerData;
   setCustomer: (c: CustomerData) => void;
   addItem: (input: Omit<CartItem, "key">) => void;
+  updateItem: (key: string, input: Omit<CartItem, "key">) => void;
   setQty: (key: string, qty: number) => void;
   removeItem: (key: string) => void;
   clearCart: () => void;
@@ -119,6 +121,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setBump((b) => b + 1);
   }, []);
 
+  const updateItem = useCallback((key: string, input: Omit<CartItem, "key">) => {
+    setItems((prev) => replaceItem(prev, key, input));
+  }, []);
+
   const setQty = useCallback((key: string, qty: number) => {
     setItems((prev) => setItemQty(prev, key, qty));
   }, []);
@@ -145,6 +151,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       customer,
       setCustomer,
       addItem,
+      updateItem,
       setQty,
       removeItem,
       clearCart,
@@ -168,7 +175,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast,
       dismissToast,
     };
-  }, [items, hydrated, bump, mode, customer, cartOpen, order, orderNonce, cartNonce, toasts, addItem, setQty, removeItem, clearCart, toast, dismissToast]);
+  }, [items, hydrated, bump, mode, customer, cartOpen, order, orderNonce, cartNonce, toasts, addItem, updateItem, setQty, removeItem, clearCart, toast, dismissToast]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

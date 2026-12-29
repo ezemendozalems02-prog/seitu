@@ -1,4 +1,8 @@
-import { business, delivery, flavors, presentations, promotions } from "@/data/config";
+import { brand } from "@/data/brand";
+import { DEMO_PRICES, delivery } from "@/data/config";
+import { categories, flavors } from "@/data/flavors";
+import { presentations } from "@/data/products";
+import { promotions } from "@/data/promotions";
 import type { CartItem, CustomerData, DeliveryMode, ItemKind } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
 
@@ -20,8 +24,13 @@ export function cartSubtotal(items: CartItem[]): number {
   return items.reduce((acc, item) => acc + lineTotal(item), 0);
 }
 
+/** true si el costo de envío no está configurado y lo confirma el local. */
+export function shippingPending(mode: DeliveryMode): boolean {
+  return mode === "delivery" && delivery.fee === null;
+}
+
 export function shippingCost(mode: DeliveryMode, subtotal: number): number {
-  if (mode !== "delivery" || subtotal <= 0) return 0;
+  if (mode !== "delivery" || subtotal <= 0 || delivery.fee === null) return 0;
   if (delivery.freeFrom > 0 && subtotal >= delivery.freeFrom) return 0;
   return delivery.fee;
 }
@@ -39,9 +48,19 @@ export function addToCart(
   const key = itemKey(input.kind, input.refId, input.flavors);
   const existing = items.find((i) => i.key === key);
   if (existing) {
-    return items.map((i) => (i.key === key ? { ...i, qty: i.qty + input.qty } : i));
+    return items.map((i) => (i.key === key ? { ...i, qty: Math.min(i.qty + input.qty, 99) } : i));
   }
   return [...items, { ...input, key }];
+}
+
+/** Reemplaza un ítem conservando su lugar; si queda igual a otro, los une. */
+export function replaceItem(items: CartItem[], key: string, input: Omit<CartItem, "key">): CartItem[] {
+  const newKey = itemKey(input.kind, input.refId, input.flavors);
+  const twin = newKey !== key ? items.find((i) => i.key === newKey) : undefined;
+  const qty = Math.min(input.qty + (twin?.qty ?? 0), 99);
+  return items
+    .filter((i) => i !== twin)
+    .map((i) => (i.key === key ? { ...input, qty, key: newKey } : i));
 }
 
 export function setItemQty(items: CartItem[], key: string, qty: number): CartItem[] {
@@ -82,7 +101,12 @@ export function sanitizeCart(raw: unknown): CartItem[] {
 /* ------------------------------ Gustos ------------------------------ */
 
 export function flavorName(id: string): string {
-  return flavors.find((f) => f.id === id)?.name ?? id;
+  const flavor = flavors.find((f) => f.id === id);
+  if (!flavor) return id;
+  // Chocolate, Dulce de leche y Frutilla están en dos categorías: se aclara cuál es.
+  const repeated = flavors.some((f) => f.id !== id && f.name === flavor.name);
+  if (!repeated) return flavor.name;
+  return `${flavor.name} (${categories.find((c) => c.id === flavor.category)?.short})`;
 }
 
 export function flavorNames(ids: string[]): string[] {
@@ -95,6 +119,7 @@ export const emptyCustomer: CustomerData = {
   name: "",
   whatsapp: "",
   address: "",
+  number: "",
   apartment: "",
   betweenStreets: "",
   reference: "",
@@ -108,9 +133,10 @@ export function validateCustomer(c: CustomerData, mode: DeliveryMode): CustomerE
   if (c.name.trim().length < 3) errors.name = "Ingresá tu nombre y apellido.";
   const digits = c.whatsapp.replace(/\D/g, "");
   if (digits.length < 8) errors.whatsapp = "Ingresá un número de WhatsApp válido.";
-  if (mode === "delivery" && c.address.trim().length < 5) {
-    errors.address = "Ingresá la dirección de entrega.";
+  if (mode === "delivery" && c.address.trim().length < 3) {
+    errors.address = "Ingresá la calle.";
   }
+  if (mode === "delivery" && !c.number.trim()) errors.number = "Ingresá la altura.";
   return errors;
 }
 
@@ -124,7 +150,7 @@ export function buildWhatsAppMessage(
   const total = subtotal + shipping;
   const lines: string[] = [];
 
-  lines.push(`*NUEVO PEDIDO — ${business.name.toUpperCase()}*`);
+  lines.push(`*NUEVO PEDIDO — ${brand.name.toUpperCase()}*`);
   lines.push("");
   lines.push(`*Cliente:* ${customer.name.trim()}`);
   lines.push(`*WhatsApp:* ${customer.whatsapp.trim()}`);
@@ -132,9 +158,11 @@ export function buildWhatsAppMessage(
 
   if (mode === "delivery") {
     const apt = customer.apartment.trim();
-    lines.push(`*Dirección:* ${customer.address.trim()}${apt ? ` (${apt})` : ""}`);
+    lines.push(`*Dirección:* ${customer.address.trim()} ${customer.number.trim()}${apt ? `, ${apt}` : ""}`);
     if (customer.betweenStreets.trim()) lines.push(`*Entre calles:* ${customer.betweenStreets.trim()}`);
     if (customer.reference.trim()) lines.push(`*Referencias:* ${customer.reference.trim()}`);
+  } else {
+    lines.push(`*Retira en:* ${brand.address}`);
   }
 
   lines.push("");
@@ -148,9 +176,11 @@ export function buildWhatsAppMessage(
   lines.push("");
   lines.push(`Subtotal: ${formatPrice(subtotal)}`);
   if (mode === "delivery") {
-    lines.push(`Envío: ${shipping === 0 ? "Sin cargo" : formatPrice(shipping)}`);
+    const label = shippingPending(mode) ? "A confirmar" : shipping === 0 ? "Sin cargo" : formatPrice(shipping);
+    lines.push(`Envío: ${label}`);
   }
-  lines.push(`*TOTAL: ${formatPrice(total)}*`);
+  lines.push(`*TOTAL${shippingPending(mode) ? " (sin envío)" : ""}: ${formatPrice(total)}*`);
+  if (DEMO_PRICES) lines.push("_Precios de referencia, a confirmar por el local._");
 
   if (customer.notes.trim()) {
     lines.push("");
@@ -158,6 +188,11 @@ export function buildWhatsAppMessage(
   }
 
   return lines.join("\n");
+}
+
+/** Enlace para consultas generales (no pedidos). */
+export function inquiryUrl(message = `¡Hola ${brand.name}! Quería hacer una consulta.`): string {
+  return whatsappUrl(brand.whatsapp, message);
 }
 
 export function whatsappUrl(phone: string, message: string): string {

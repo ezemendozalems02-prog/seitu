@@ -46,7 +46,7 @@ export function Sheet({
       {open && (
         <div key={`sheet-${instanceKey}`} className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={label}>
           <motion.div
-            className="absolute inset-0 bg-black/65 backdrop-blur-sm"
+            className="absolute inset-0 bg-choco-dark/70"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -55,15 +55,14 @@ export function Sheet({
           />
           <div className={`pointer-events-none absolute ${panelClass}`}>
             <motion.div
-              className="pointer-events-auto relative flex h-full w-full flex-col overflow-hidden rounded-[inherit] border border-white/[0.08] bg-ink-2 shadow-[0_-20px_80px_-20px_rgba(0,0,0,0.9)]"
+              className="pointer-events-auto relative flex h-full w-full flex-col overflow-hidden rounded-[inherit] bg-warm shadow-[0_-20px_80px_-20px_rgba(53,23,15,0.7)]"
               variants={variants}
               initial="hidden"
               animate="shown"
               exit="hidden"
               transition={{ type: "spring", stiffness: 340, damping: 36, mass: 0.9 }}
             >
-              <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-brand-blue/20 blur-3xl" />
-              {!isDesktop && <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-white/20" />}
+              {!isDesktop && <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-choco/20" />}
               {children}
             </motion.div>
           </div>

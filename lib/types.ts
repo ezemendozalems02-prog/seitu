@@ -1,4 +1,4 @@
-export type FlavorCategory = "crema" | "frutales" | "especiales";
+export type FlavorCategory = "especiales" | "cremas" | "chocolates" | "frutales";
 
 export interface Flavor {
   id: string;
@@ -7,7 +7,6 @@ export interface Flavor {
   category: FlavorCategory;
   /** ID de foto de Unsplash (o ruta local que empiece con "/") */
   image: string;
-  tag?: string;
 }
 
 export interface Presentation {
@@ -21,8 +20,6 @@ export interface Presentation {
   badge?: string;
 }
 
-export type Accent = "blue" | "pink" | "gold" | "chocolate";
-
 export interface Promotion {
   id: string;
   title: string;
@@ -35,7 +32,6 @@ export interface Promotion {
   allowedCategories?: FlavorCategory[];
   image: string;
   badge?: string;
-  accent: Accent;
 }
 
 export type ItemKind = "presentation" | "promo";
@@ -57,6 +53,7 @@ export interface CustomerData {
   name: string;
   whatsapp: string;
   address: string;
+  number: string;
   apartment: string;
   betweenStreets: string;
   reference: string;
@@ -66,4 +63,6 @@ export interface CustomerData {
 export type OrderRequest =
   | { kind: "presentation"; id: string; preset?: string[] }
   | { kind: "promo"; id: string; preset?: string[] }
-  | { kind: "choose"; preset?: string[] };
+  | { kind: "choose"; preset?: string[] }
+  /** Modificar los gustos de un producto que ya está en el carrito */
+  | { kind: "edit"; key: string };

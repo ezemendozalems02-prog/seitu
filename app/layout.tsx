@@ -1,22 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { DM_Sans, Playfair_Display } from "next/font/google";
 import type { ReactNode } from "react";
-import { PHOTOS, business } from "@/data/config";
+import { brand } from "@/data/brand";
 import { StoreProvider } from "@/hooks/useStore";
-import { photoUrl } from "@/lib/format";
 import "@/styles/globals.css";
 
-const cormorant = Cormorant_Garamond({
+const playfair = Playfair_Display({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  variable: "--font-playfair",
   display: "swap",
 });
 
-const manrope = Manrope({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-manrope",
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
@@ -24,43 +21,42 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000";
 
-const title = `${business.name} · ${business.tagline}`;
-const description = `${business.headline} ${business.subheadline} Carta digital y pedidos por WhatsApp.`;
-const ogImage = photoUrl(PHOTOS.og, 1200, 630);
+const title = `${brand.fullName} · ${brand.tagline}`;
+const description = `${brand.headline} ${brand.subheadline} Carta digital y pedidos por WhatsApp.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title,
   description,
-  applicationName: business.name,
-  keywords: ["heladería", "helado artesanal", "delivery de helado", business.name],
+  applicationName: brand.name,
+  keywords: ["heladería", "helados en Virreyes", "delivery de helado", "Sei Tu", brand.name],
   openGraph: {
     type: "website",
     locale: "es_AR",
-    siteName: business.name,
+    siteName: brand.name,
     title,
     description,
-    images: [{ url: ogImage, width: 1200, height: 630, alt: `${business.name} — ${business.tagline}` }],
+    images: [{ url: brand.shareImage, width: 1200, height: 630, alt: `${brand.name} — ${brand.tagline}` }],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: [ogImage],
+    images: [brand.shareImage],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090a10",
+  themeColor: "#542416",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "dark",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es-AR" className={`${cormorant.variable} ${manrope.variable}`}>
+    <html lang="es-AR" className={`${playfair.variable} ${dmSans.variable}`}>
       <body>
         <StoreProvider>{children}</StoreProvider>
       </body>

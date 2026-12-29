@@ -19,7 +19,7 @@ export function BackToTop() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="fixed right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full glass text-cream shadow-lg md:right-6"
+          className="fixed right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-warm text-choco shadow-lg ring-1 ring-choco/10 md:right-6"
           style={{ bottom: "calc(max(1rem, env(safe-area-inset-bottom)) + 4.5rem)" }}
           aria-label="Volver arriba"
         >

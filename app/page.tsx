@@ -8,9 +8,11 @@ import { SplashScreen } from "@/components/SplashScreen";
 import { Toaster } from "@/components/Toaster";
 import { AboutSection } from "@/sections/AboutSection";
 import { FormatsSection } from "@/sections/FormatsSection";
+import { ContactSection } from "@/sections/ContactSection";
 import { LinkHub } from "@/sections/LinkHub";
 import { MenuSection } from "@/sections/MenuSection";
 import { PromotionsSection } from "@/sections/PromotionsSection";
+import { SpecialOptionsSection } from "@/sections/SpecialOptionsSection";
 
 export default function HomePage() {
   return (
@@ -22,7 +24,9 @@ export default function HomePage() {
         <MenuSection />
         <FormatsSection />
         <PromotionsSection />
+        <SpecialOptionsSection />
         <AboutSection />
+        <ContactSection />
       </main>
       <Footer />
       <FloatingCart />

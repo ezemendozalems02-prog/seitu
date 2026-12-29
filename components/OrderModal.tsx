@@ -5,12 +5,13 @@ import { ArrowLeft, Check, ChevronRight, Minus, Plus, Search, X } from "lucide-r
 import { useMemo, useRef, useState } from "react";
 import { Sheet } from "@/components/Sheet";
 import { SmartImage } from "@/components/SmartImage";
-import { categoryTone } from "@/components/FlavorCard";
-import { categories, flavors, presentations, promotions } from "@/data/config";
+import { categories, flavors } from "@/data/flavors";
+import { presentations } from "@/data/products";
+import { promotions } from "@/data/promotions";
 import { useStore } from "@/hooks/useStore";
 import { formatPrice, normalize, plural } from "@/lib/format";
 import { flavorName } from "@/lib/order";
-import type { FlavorCategory, ItemKind, OrderRequest } from "@/lib/types";
+import type { CartItem, FlavorCategory, ItemKind, OrderRequest } from "@/lib/types";
 
 interface Target {
   kind: ItemKind;
@@ -41,14 +42,22 @@ function resolveTarget(kind: ItemKind, id: string): Target | null {
   return { kind, id, name: p.name, price: p.price, maxFlavors: p.maxFlavors, subtitle: p.description };
 }
 
-function initialState(order: OrderRequest): { target: Target | null; selected: string[] } {
-  if (order.kind === "choose") return { target: null, selected: order.preset ?? [] };
+function initialState(
+  order: OrderRequest,
+  items: CartItem[],
+): { target: Target | null; selected: string[]; qty: number } {
+  if (order.kind === "choose") return { target: null, selected: order.preset ?? [], qty: 1 };
+  if (order.kind === "edit") {
+    const item = items.find((i) => i.key === order.key);
+    if (!item) return { target: null, selected: [], qty: 1 };
+    return { target: resolveTarget(item.kind, item.refId), selected: item.flavors, qty: item.qty };
+  }
   const t = resolveTarget(order.kind, order.id);
   const preset = (order.preset ?? []).filter((fid) => {
     const f = flavors.find((x) => x.id === fid);
     return f && (!t?.allowed || t.allowed.includes(f.category));
   });
-  return { target: t, selected: t ? preset.slice(0, t.maxFlavors) : [] };
+  return { target: t, selected: t ? preset.slice(0, t.maxFlavors) : [], qty: 1 };
 }
 
 export function OrderModal() {
@@ -65,14 +74,15 @@ export function OrderModal() {
 }
 
 function OrderFlow({ order }: { order: OrderRequest }) {
-  const { closeOrder, addItem, toast, openCart } = useStore();
-  const [init] = useState(() => initialState(order));
+  const { closeOrder, addItem, updateItem, toast, openCart, items } = useStore();
+  const [init] = useState(() => initialState(order, items));
   const [target, setTarget] = useState<Target | null>(init.target);
   const [selected, setSelected] = useState<string[]>(init.selected);
-  const [qty, setQty] = useState(1);
+  const [qty, setQty] = useState(init.qty);
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<"todos" | FlavorCategory>("todos");
   const cameFromChooser = order.kind === "choose";
+  const editing = order.kind === "edit";
 
   const available = useMemo(() => {
     const q = normalize(query);
@@ -111,14 +121,21 @@ function OrderFlow({ order }: { order: OrderRequest }) {
 
   const confirm = () => {
     if (!target || selected.length === 0) return;
-    addItem({
+    const item = {
       kind: target.kind,
       refId: target.id,
       name: target.name,
       unitPrice: target.price,
       qty,
       flavors: selected,
-    });
+    };
+    if (order.kind === "edit") {
+      updateItem(order.key, item);
+      toast({ message: `Actualizamos tu ${target.name}`, tone: "success" });
+      openCart();
+      return;
+    }
+    addItem(item);
     toast({
       message: `${qty} x ${target.name} agregado al pedido`,
       tone: "success",
@@ -138,29 +155,31 @@ function OrderFlow({ order }: { order: OrderRequest }) {
           <button
             type="button"
             onClick={() => setTarget(null)}
-            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 text-mist hover:text-cream"
+            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-choco/15 text-mist hover:text-choco-dark"
             aria-label="Volver a elegir formato"
           >
             <ArrowLeft size={17} />
           </button>
         )}
         <div className="min-w-0 flex-1">
-          <p className="eyebrow">{target ? (target.kind === "promo" ? "Promoción" : "Paso 2 · Gustos") : "Paso 1 · Formato"}</p>
-          <h2 className="mt-1 font-display text-[1.6rem] sm:mt-1.5 sm:text-[1.9rem] font-semibold leading-none text-cream">
-            {target ? target.name : "¿En qué formato lo querés?"}
+          <p className="text-[0.8rem] font-semibold text-caramel-deep">
+            {editing ? "Cambiar gustos" : target ? (target.kind === "promo" ? "Promoción" : "Elegí tus gustos") : "Elegí la presentación"}
+          </p>
+          <h2 className="mt-1 font-display text-[1.6rem] sm:mt-1.5 sm:text-[1.9rem] font-semibold leading-none text-choco-dark">
+            {target ? target.name : "¿Cómo lo querés?"}
           </h2>
-          <p className={`mt-1.5 truncate text-[0.82rem] text-mist ${target ? "hidden sm:block" : ""}`}>
+          <p className={`mt-1.5 text-[0.85rem] leading-snug text-mist ${target ? "hidden sm:block" : ""}`}>
             {target
               ? target.subtitle
               : presetName
-                ? `Elegí el formato y sumamos ${presetName} a tus gustos.`
+                ? `Elegí la presentación y sumamos ${presetName} a tus gustos.`
                 : "Elegí cómo querés tu helado."}
           </p>
         </div>
         <button
           type="button"
           onClick={closeOrder}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 text-mist hover:text-cream"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-choco/15 text-mist hover:text-choco-dark"
           aria-label="Cerrar"
         >
           <X size={17} />
@@ -182,14 +201,14 @@ function OrderFlow({ order }: { order: OrderRequest }) {
                   <button
                     type="button"
                     onClick={() => choosePresentation(p.id)}
-                    className="group flex w-full items-center gap-4 rounded-2xl glass p-3 text-left transition hover:border-gold/40 active:scale-[0.99]"
+                    className="group flex w-full items-center gap-4 rounded-2xl card p-3 text-left transition hover:border-gold/40 active:scale-[0.99]"
                   >
                     <SmartImage image={p.image} alt="" width={160} ratio={1} sizes="64px" className="h-16 w-16 shrink-0 rounded-xl" />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
-                        <span className="font-display text-2xl font-semibold leading-none text-cream">{p.name}</span>
+                        <span className="font-display text-2xl font-semibold leading-none text-choco-dark">{p.name}</span>
                         {p.badge && (
-                          <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-gold">
+                          <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[0.7rem] font-bold text-caramel-deep">
                             {p.badge}
                           </span>
                         )}
@@ -198,8 +217,8 @@ function OrderFlow({ order }: { order: OrderRequest }) {
                         Hasta {p.maxFlavors} gustos
                       </span>
                     </span>
-                    <span className="font-display text-xl font-semibold text-gold">{formatPrice(p.price)}</span>
-                    <ChevronRight size={18} className="text-mist transition group-hover:translate-x-0.5 group-hover:text-cream" />
+                    <span className="font-sans text-lg font-semibold text-caramel-deep">{formatPrice(p.price)}</span>
+                    <ChevronRight size={18} className="text-mist transition group-hover:translate-x-0.5 group-hover:text-choco-dark" />
                   </button>
                 </li>
               ))}
@@ -215,14 +234,14 @@ function OrderFlow({ order }: { order: OrderRequest }) {
             className="flex min-h-0 flex-1 flex-col"
           >
             {/* Selección actual */}
-            <div className="shrink-0 border-y border-white/[0.06] bg-white/[0.02] px-4 py-2.5 sm:px-6 sm:py-3.5">
+            <div className="shrink-0 border-y border-choco/15 bg-choco/[0.05] px-4 py-2.5 sm:px-6 sm:py-3.5">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[0.82rem] font-semibold text-cream">
+                <p className="text-[0.82rem] font-semibold text-choco-dark">
                   Elegí hasta {target.maxFlavors} {plural(target.maxFlavors, "gusto", "gustos")}
                 </p>
                 <span
                   className={`rounded-full px-2.5 py-1 text-[0.72rem] font-bold tabular-nums ${
-                    full ? "bg-gold text-ink" : "bg-white/[0.06] text-mist"
+                    full ? "bg-choco text-cream" : "bg-choco/[0.05] text-mist"
                   }`}
                 >
                   {selected.length}/{target.maxFlavors}
@@ -230,7 +249,7 @@ function OrderFlow({ order }: { order: OrderRequest }) {
               </div>
               <div className="mt-2.5 flex min-h-9 flex-wrap gap-2">
                   {selected.length === 0 && (
-                    <p className="py-1.5 text-[0.8rem] text-mist/80">Todavía no elegiste gustos.</p>
+                    <p className="py-1.5 text-[0.8rem] text-mist">Todavía no elegiste gustos.</p>
                   )}
                   {selected.map((id) => (
                     <motion.button
@@ -240,7 +259,7 @@ function OrderFlow({ order }: { order: OrderRequest }) {
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.2 }}
                       onClick={() => toggle(id)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-pink/15 pl-3.5 pr-2 text-[0.8rem] font-semibold text-[#f7a3c3] ring-1 ring-brand-pink/35"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-beige/60 pl-3.5 pr-2 text-[0.8rem] font-semibold text-choco ring-1 ring-choco/35"
                       aria-label={`Quitar ${flavorName(id)}`}
                     >
                       {flavorName(id)}
@@ -271,7 +290,7 @@ function OrderFlow({ order }: { order: OrderRequest }) {
                       type="button"
                       onClick={() => setCat(c.id)}
                       className={`shrink-0 rounded-full px-3.5 py-1.5 text-[0.75rem] font-semibold transition ${
-                        cat === c.id ? "bg-cream text-ink" : "border border-white/10 text-mist hover:text-cream"
+                        cat === c.id ? "bg-choco text-cream" : "border border-choco/15 text-mist hover:text-choco-dark"
                       }`}
                     >
                       {c.short}
@@ -298,24 +317,22 @@ function OrderFlow({ order }: { order: OrderRequest }) {
                           aria-pressed={isOn}
                           className={`flex w-full items-center gap-3 rounded-2xl border p-2 pr-3 text-left transition-all duration-200 active:scale-[0.98] ${
                             isOn
-                              ? "border-brand-pink/60 bg-brand-pink/[0.1]"
+                              ? "border-choco/60 bg-choco/[0.1]"
                               : disabled
-                                ? "border-white/[0.05] opacity-45"
-                                : "border-white/[0.07] bg-white/[0.02] hover:border-white/20"
+                                ? "border-choco/15 opacity-45"
+                                : "border-choco/12 bg-white hover:border-caramel/60"
                           }`}
                         >
                           <SmartImage image={f.image} alt="" width={120} ratio={1} sizes="48px" className="h-12 w-12 shrink-0 rounded-xl" />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[0.9rem] font-semibold text-cream">{f.name}</span>
-                            <span
-                              className={`mt-0.5 inline-block rounded-full border px-2 py-px text-[0.58rem] font-semibold uppercase tracking-wider ${categoryTone[f.category]}`}
-                            >
+                            <span className="block truncate text-[0.9rem] font-semibold text-choco-dark">{f.name}</span>
+                            <span className="block text-[0.75rem] text-mist">
                               {categories.find((c) => c.id === f.category)?.short}
                             </span>
                           </span>
                           <span
                             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition ${
-                              isOn ? "border-brand-pink bg-brand-pink text-white" : "border-white/20"
+                              isOn ? "border-choco bg-choco text-cream" : "border-choco/30"
                             }`}
                           >
                             {isOn && <Check size={14} strokeWidth={3} />}
@@ -330,15 +347,15 @@ function OrderFlow({ order }: { order: OrderRequest }) {
 
             {/* Barra inferior */}
             <div
-              className="shrink-0 border-t border-white/[0.07] bg-ink-2/95 px-4 pt-3 backdrop-blur sm:px-6 sm:pt-3.5"
+              className="shrink-0 border-t border-choco/15 bg-warm px-4 pt-3 backdrop-blur sm:px-6 sm:pt-3.5"
               style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
             >
               <div className="flex items-center gap-2.5">
-                <div className="flex items-center rounded-full border border-white/10">
+                <div className="flex items-center rounded-full border border-choco/15">
                   <button
                     type="button"
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    className="flex h-11 w-10 items-center justify-center text-cream disabled:opacity-30"
+                    className="flex h-11 w-10 items-center justify-center text-choco-dark disabled:opacity-30"
                     disabled={qty <= 1}
                     aria-label="Restar uno"
                   >
@@ -347,8 +364,8 @@ function OrderFlow({ order }: { order: OrderRequest }) {
                   <span className="w-6 text-center font-semibold tabular-nums">{qty}</span>
                   <button
                     type="button"
-                    onClick={() => setQty((q) => Math.min(20, q + 1))}
-                    className="flex h-11 w-10 items-center justify-center text-cream"
+                    onClick={() => setQty((q) => Math.min(99, q + 1))}
+                    className="flex h-11 w-10 items-center justify-center text-choco-dark"
                     aria-label="Sumar uno"
                   >
                     <Plus size={16} />
@@ -358,9 +375,9 @@ function OrderFlow({ order }: { order: OrderRequest }) {
                   type="button"
                   onClick={confirm}
                   disabled={selected.length === 0}
-                  className="flex h-12 min-w-0 flex-1 items-center justify-between gap-2 whitespace-nowrap rounded-full bg-brand-pink px-4 text-[0.85rem] font-bold text-white shadow-[0_10px_30px_-10px_rgba(233,91,145,0.8)] transition-all hover:brightness-110 active:scale-[0.98] disabled:bg-white/10 disabled:text-mist disabled:shadow-none"
+                  className="flex h-12 min-w-0 flex-1 items-center justify-between gap-2 whitespace-nowrap rounded-full bg-choco px-4 text-[0.85rem] font-bold text-cream shadow-[0_12px_28px_-14px_rgba(84,36,22,0.9)] transition-all hover:bg-choco-dark active:scale-[0.98] disabled:bg-choco/[0.05] disabled:text-mist disabled:shadow-none"
                 >
-                  <span>{selected.length === 0 ? "Elegí un gusto" : "Agregar"}</span>
+                  <span>{selected.length === 0 ? "Elegí un gusto" : editing ? "Guardar" : "Agregar"}</span>
                   <span className="tabular-nums">{formatPrice(target.price * qty)}</span>
                 </button>
               </div>

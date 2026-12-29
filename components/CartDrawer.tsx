@@ -7,7 +7,9 @@ import {
   CheckCircle2,
   ChevronDown,
   IceCreamCone,
+  MapPin,
   Minus,
+  Pencil,
   Plus,
   ShoppingBag,
   Store,
@@ -17,7 +19,8 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { Sheet } from "@/components/Sheet";
-import { business, delivery } from "@/data/config";
+import { brand } from "@/data/brand";
+import { DEMO_PRICES, delivery } from "@/data/config";
 import { useStore } from "@/hooks/useStore";
 import { scrollToId } from "@/hooks/useUi";
 import { formatPrice, plural } from "@/lib/format";
@@ -25,6 +28,7 @@ import {
   buildWhatsAppMessage,
   flavorNames,
   lineTotal,
+  shippingPending,
   validateCustomer,
   whatsappUrl,
   type CustomerErrors,
@@ -56,14 +60,14 @@ export function CartDrawer() {
           <button
             type="button"
             onClick={() => setStep("cart")}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-mist hover:text-cream"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-choco/15 text-mist hover:text-choco-dark"
             aria-label="Volver al carrito"
           >
             <ArrowLeft size={17} />
           </button>
         )}
         <div className="flex-1">
-          <h2 className="font-display text-[1.9rem] font-semibold leading-none text-cream">{title}</h2>
+          <h2 className="font-display text-[1.9rem] font-semibold leading-none text-choco-dark">{title}</h2>
           {step === "cart" && count > 0 && (
             <p className="mt-1 text-xs text-mist">
               {count} {plural(count, "producto", "productos")}
@@ -73,7 +77,7 @@ export function CartDrawer() {
         <button
           type="button"
           onClick={closeCart}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-mist hover:text-cream"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-choco/15 text-mist hover:text-choco-dark"
           aria-label="Cerrar carrito"
         >
           <X size={17} />
@@ -113,24 +117,24 @@ function CartStep({ onContinue }: { onContinue: () => void }) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center px-8 pb-16 text-center">
         <div className="relative">
-          <div className="absolute inset-0 rounded-full bg-brand-pink/25 blur-2xl" />
-          <span className="relative flex h-20 w-20 items-center justify-center rounded-full glass text-brand-pink">
+          <div className="absolute inset-0 rounded-full bg-beige blur-2xl" />
+          <span className="relative flex h-20 w-20 items-center justify-center rounded-full card text-caramel-deep">
             <IceCreamCone size={34} strokeWidth={1.4} />
           </span>
         </div>
-        <p className="mt-6 font-display text-3xl text-cream">Tu pedido está vacío</p>
+        <p className="mt-6 font-display text-3xl text-choco-dark">Tu pedido está vacío</p>
         <p className="mt-2 max-w-xs text-sm leading-relaxed text-mist">
-          Elegí un formato y tus gustos favoritos. Lo armamos en un minuto.
+          Elegí una presentación y tus gustos favoritos. Lo armamos en un minuto.
         </p>
         <button
           type="button"
           onClick={() => {
             closeCart();
-            window.setTimeout(() => scrollToId("carta"), 250);
+            window.setTimeout(() => scrollToId("delivery"), 250);
           }}
-          className="mt-7 h-12 rounded-full bg-cream px-7 text-sm font-bold text-ink transition hover:bg-brand-pink hover:text-white"
+          className="mt-7 h-12 rounded-full bg-choco px-7 text-sm font-bold text-cream transition hover:bg-choco-dark"
         >
-          Explorar la carta
+          Armar mi pedido
         </button>
       </div>
     );
@@ -147,16 +151,26 @@ function CartStep({ onContinue }: { onContinue: () => void }) {
       </div>
 
       <div
-        className="shrink-0 border-t border-white/[0.07] bg-ink-2/95 px-5 pt-4 backdrop-blur sm:px-6"
+        className="shrink-0 border-t border-choco/15 bg-warm px-5 pt-4 backdrop-blur sm:px-6"
         style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
       >
         <Summary subtotal={subtotal} shipping={shipping} total={total} delivery={mode === "delivery"} />
         <button
           type="button"
-          onClick={onContinue}
-          className="mt-4 flex h-13 w-full items-center justify-center gap-2 rounded-full bg-brand-pink py-3.5 text-[0.9rem] font-bold text-white shadow-[0_10px_30px_-10px_rgba(233,91,145,0.8)] transition hover:brightness-110 active:scale-[0.98]"
+          onClick={() => {
+            closeCart();
+            window.setTimeout(() => scrollToId("delivery"), 250);
+          }}
+          className="mt-3 h-11 w-full rounded-full border border-choco/20 text-sm font-semibold text-choco transition hover:bg-choco/[0.05]"
         >
-          <ShoppingBag size={17} /> Continuar con el pedido
+          Seguir comprando
+        </button>
+        <button
+          type="button"
+          onClick={onContinue}
+          className="mt-2.5 flex h-13 w-full items-center justify-center gap-2 rounded-full bg-choco py-3.5 text-[0.9rem] font-bold text-cream shadow-[0_12px_28px_-14px_rgba(84,36,22,0.9)] transition hover:bg-choco-dark active:scale-[0.98]"
+        >
+          <ShoppingBag size={17} /> Continuar con mis datos
         </button>
       </div>
     </>
@@ -164,7 +178,7 @@ function CartStep({ onContinue }: { onContinue: () => void }) {
 }
 
 function CartRow({ item }: { item: CartItem }) {
-  const { setQty, removeItem, toast } = useStore();
+  const { setQty, removeItem, toast, openOrder } = useStore();
   const [confirming, setConfirming] = useState(false);
   const names = flavorNames(item.flavors);
 
@@ -172,33 +186,41 @@ function CartRow({ item }: { item: CartItem }) {
     <motion.li
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="overflow-hidden rounded-2xl glass"
+      className="overflow-hidden rounded-2xl card"
     >
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-display text-[1.45rem] font-semibold leading-tight text-cream">{item.name}</p>
+            <p className="font-display text-[1.45rem] font-semibold leading-tight text-choco-dark">{item.name}</p>
             <p className="text-[0.75rem] text-mist">{formatPrice(item.unitPrice)} c/u</p>
           </div>
-          <p className="shrink-0 font-display text-xl font-semibold tabular-nums text-gold">{formatPrice(lineTotal(item))}</p>
+          <p className="shrink-0 font-sans text-lg font-semibold tabular-nums text-caramel-deep">{formatPrice(lineTotal(item))}</p>
         </div>
 
         {names.length > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {names.map((n) => (
-              <span key={n} className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[0.72rem] text-cream/85">
+              <span key={n} className="rounded-full bg-choco/[0.05] px-2.5 py-1 text-[0.72rem] text-choco-dark">
                 {n}
               </span>
             ))}
           </div>
         )}
 
-        <div className="mt-3.5 flex items-center justify-between">
-          <div className="flex items-center rounded-full border border-white/10">
+        <button
+          type="button"
+          onClick={() => openOrder({ kind: "edit", key: item.key })}
+          className="-ml-2 mt-1.5 inline-flex h-9 items-center gap-1.5 rounded-full px-2 text-[0.8rem] font-semibold text-caramel-deep transition hover:text-choco-dark"
+        >
+          <Pencil size={14} /> Cambiar gustos
+        </button>
+
+        <div className="mt-1.5 flex items-center justify-between">
+          <div className="flex items-center rounded-full border border-choco/15">
             <button
               type="button"
               onClick={() => (item.qty <= 1 ? setConfirming(true) : setQty(item.key, item.qty - 1))}
-              className="flex h-9 w-9 items-center justify-center text-cream"
+              className="flex h-9 w-9 items-center justify-center text-choco-dark"
               aria-label="Restar uno"
             >
               <Minus size={15} />
@@ -207,7 +229,7 @@ function CartRow({ item }: { item: CartItem }) {
             <button
               type="button"
               onClick={() => setQty(item.key, item.qty + 1)}
-              className="flex h-9 w-9 items-center justify-center text-cream"
+              className="flex h-9 w-9 items-center justify-center text-choco-dark"
               aria-label="Sumar uno"
             >
               <Plus size={15} />
@@ -216,7 +238,7 @@ function CartRow({ item }: { item: CartItem }) {
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.75rem] text-mist transition hover:bg-brand-pink/10 hover:text-brand-pink"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.75rem] text-mist transition hover:bg-choco/10 hover:text-caramel-deep"
           >
             <Trash2 size={15} /> Eliminar
           </button>
@@ -228,15 +250,15 @@ function CartRow({ item }: { item: CartItem }) {
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-brand-pink/25 bg-brand-pink/[0.08]"
+            className="overflow-hidden border-t border-choco/25 bg-choco/[0.08]"
           >
             <div className="flex items-center justify-between gap-3 px-4 py-3">
-              <p className="text-[0.8rem] font-medium text-cream">¿Eliminar este producto?</p>
+              <p className="text-[0.8rem] font-medium text-choco-dark">¿Eliminar este producto?</p>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirming(false)}
-                  className="h-9 rounded-full border border-white/15 px-3.5 text-[0.75rem] font-semibold text-cream"
+                  className="h-9 rounded-full border border-choco/15 px-3.5 text-[0.75rem] font-semibold text-choco-dark"
                 >
                   Cancelar
                 </button>
@@ -246,7 +268,7 @@ function CartRow({ item }: { item: CartItem }) {
                     removeItem(item.key);
                     toast({ message: `${item.name} eliminado del pedido` });
                   }}
-                  className="h-9 rounded-full bg-brand-pink px-3.5 text-[0.75rem] font-bold text-white"
+                  className="h-9 rounded-full bg-choco px-3.5 text-[0.75rem] font-bold text-cream"
                 >
                   Eliminar
                 </button>
@@ -269,30 +291,34 @@ function Summary({
   total: number;
   delivery: boolean;
 }) {
-  const missing = delivery.freeFrom > 0 ? delivery.freeFrom - subtotal : 0;
+  const pending = shippingPending(isDelivery ? "delivery" : "pickup");
+  const missing = !pending && delivery.freeFrom > 0 ? delivery.freeFrom - subtotal : 0;
   return (
     <div className="space-y-1.5 text-sm">
       <div className="flex justify-between text-mist">
         <span>Subtotal</span>
-        <span className="tabular-nums text-cream">{formatPrice(subtotal)}</span>
+        <span className="tabular-nums text-choco-dark">{formatPrice(subtotal)}</span>
       </div>
       <div className="flex justify-between text-mist">
         <span>{isDelivery ? "Envío" : "Retiro por el local"}</span>
-        <span className="tabular-nums text-cream">
-          {!isDelivery || shipping === 0 ? "Sin cargo" : formatPrice(shipping)}
+        <span className="tabular-nums text-choco-dark">
+          {pending ? "A confirmar" : !isDelivery || shipping === 0 ? "Sin cargo" : formatPrice(shipping)}
         </span>
       </div>
       {isDelivery && missing > 0 && (
-        <p className="text-[0.72rem] text-gold/90">
+        <p className="text-[0.72rem] text-caramel-deep">
           Te faltan {formatPrice(missing)} para el envío sin cargo.
         </p>
       )}
       <div className="flex items-end justify-between pt-1.5">
-        <span className="text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-cream">Total</span>
-        <span className="font-display text-[2rem] font-semibold leading-none tabular-nums text-cream">
+        <span className="text-[0.8rem] font-semibold text-choco-dark">Total{pending ? " sin envío" : ""}</span>
+        <span className="font-sans text-[1.7rem] font-bold leading-none tabular-nums text-choco-dark">
           {formatPrice(total)}
         </span>
       </div>
+      {DEMO_PRICES && (
+        <p className="text-[0.75rem] text-mist">Precios de demostración. El local confirma el total.</p>
+      )}
     </div>
   );
 }
@@ -320,7 +346,7 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
       document.getElementById(`field-${first}`)?.focus();
       return;
     }
-    window.open(whatsappUrl(business.whatsapp, message), "_blank", "noopener,noreferrer");
+    window.open(whatsappUrl(brand.whatsapp, message), "_blank", "noopener,noreferrer");
     onSent();
   };
 
@@ -328,11 +354,11 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
     <>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 sm:px-6">
         {/* Modalidad */}
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-white/[0.06]">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-choco/[0.05] p-1.5 ring-1 ring-choco/10">
           {(
             [
-              { id: "delivery", label: "Delivery", hint: delivery.eta, icon: Bike },
-              { id: "pickup", label: "Retiro por el local", hint: "Sin cargo", icon: Store },
+              { id: "delivery", label: "Delivery", hint: delivery.eta || "A tu domicilio", icon: Bike },
+              { id: "pickup", label: "Retiro por el local", hint: delivery.pickupEta || "En Virreyes", icon: Store },
             ] as const
           ).map((m) => {
             const active = mode === m.id;
@@ -343,19 +369,19 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
                 onClick={() => setMode(m.id)}
                 aria-pressed={active}
                 className={`relative flex flex-col items-center gap-1 rounded-xl px-2 py-3 text-center transition ${
-                  active ? "text-ink" : "text-mist hover:text-cream"
+                  active ? "text-cream" : "text-mist hover:text-choco-dark"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="mode-pill"
-                    className="absolute inset-0 rounded-xl bg-cream"
+                    className="absolute inset-0 rounded-xl bg-choco"
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
                 <m.icon size={18} className="relative" />
                 <span className="relative text-[0.8rem] font-bold leading-tight">{m.label}</span>
-                <span className={`relative text-[0.68rem] ${active ? "text-ink/60" : "text-mist/70"}`}>{m.hint}</span>
+                <span className={`relative text-[0.68rem] ${active ? "text-cream/75" : "text-mist"}`}>{m.hint}</span>
               </button>
             );
           })}
@@ -394,18 +420,29 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
                 transition={{ duration: 0.25 }}
               >
                 <div className="grid grid-cols-1 gap-3.5">
-                  <Field id="address" label="Dirección de entrega" error={errors.address}>
+                  <Field id="address" label="Calle" error={errors.address}>
                     <input
                       id="field-address"
                       className="field"
                       value={customer.address}
                       onChange={(e) => update("address", e.target.value)}
-                      autoComplete="street-address"
-                      placeholder="Calle y número"
+                      autoComplete="address-line1"
+                      placeholder="Ej: Av. Avellaneda"
                       aria-invalid={!!errors.address}
                     />
                   </Field>
                   <div className="grid grid-cols-2 gap-3">
+                    <Field id="number" label="Altura" error={errors.number}>
+                      <input
+                        id="field-number"
+                        className="field"
+                        value={customer.number}
+                        onChange={(e) => update("number", e.target.value)}
+                        inputMode="numeric"
+                        placeholder="Ej: 1234"
+                        aria-invalid={!!errors.number}
+                      />
+                    </Field>
                     <Field id="apartment" label="Piso / depto" optional>
                       <input
                         id="field-apartment"
@@ -415,16 +452,16 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
                         placeholder="Ej: 3° B"
                       />
                     </Field>
-                    <Field id="betweenStreets" label="Entre calles" optional>
-                      <input
-                        id="field-betweenStreets"
-                        className="field"
-                        value={customer.betweenStreets}
-                        onChange={(e) => update("betweenStreets", e.target.value)}
-                        placeholder="Opcional"
-                      />
-                    </Field>
                   </div>
+                  <Field id="betweenStreets" label="Entre calles" optional>
+                    <input
+                      id="field-betweenStreets"
+                      className="field"
+                      value={customer.betweenStreets}
+                      onChange={(e) => update("betweenStreets", e.target.value)}
+                      placeholder="Ej: Las Piedras y Belgrano"
+                    />
+                  </Field>
                   <Field id="reference" label="Referencias para el repartidor" optional>
                     <input
                       id="field-reference"
@@ -438,6 +475,21 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
               </motion.div>
             )}
 
+          {mode === "pickup" && (
+            <a
+              href={brand.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-3 rounded-2xl card p-4 text-sm text-choco-dark"
+            >
+              <MapPin size={18} className="mt-0.5 shrink-0 text-caramel-deep" />
+              <span>
+                <span className="block font-semibold">Retirás en el local</span>
+                <span className="text-mist">{brand.address}</span>
+              </span>
+            </a>
+          )}
+
           <Field id="notes" label="Observaciones del pedido" optional>
             <textarea
               id="field-notes"
@@ -450,18 +502,18 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
         </div>
 
         {/* Resumen */}
-        <div className="mt-6 rounded-2xl glass p-4">
-          <p className="eyebrow mb-3">Resumen</p>
+        <div className="mt-6 rounded-2xl card p-4">
+          <p className="mb-3 font-display text-xl font-semibold text-choco-dark">Resumen</p>
           <ul className="mb-4 space-y-2.5 text-sm">
             {items.map((i) => (
               <li key={i.key} className="flex justify-between gap-3">
-                <span className="min-w-0 text-cream/90">
+                <span className="min-w-0 text-choco-dark">
                   {i.qty} x {i.name}
                   {i.flavors.length > 0 && (
-                    <span className="block truncate text-[0.72rem] text-mist">{flavorNames(i.flavors).join(", ")}</span>
+                    <span className="block text-[0.78rem] text-mist">{flavorNames(i.flavors).join(", ")}</span>
                   )}
                 </span>
-                <span className="shrink-0 tabular-nums text-cream">{formatPrice(lineTotal(i))}</span>
+                <span className="shrink-0 tabular-nums text-choco-dark">{formatPrice(lineTotal(i))}</span>
               </li>
             ))}
           </ul>
@@ -473,7 +525,7 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
         <button
           type="button"
           onClick={() => setShowPreview((v) => !v)}
-          className="mt-4 flex w-full items-center justify-between rounded-2xl border border-white/[0.07] px-4 py-3 text-left text-[0.8rem] text-mist transition hover:text-cream"
+          className="mt-4 flex w-full items-center justify-between rounded-2xl border border-choco/15 px-4 py-3 text-left text-[0.8rem] text-mist transition hover:text-choco-dark"
           aria-expanded={showPreview}
         >
           Ver el mensaje que se va a enviar
@@ -483,7 +535,7 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
             <motion.pre
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-2 overflow-hidden whitespace-pre-wrap break-words rounded-2xl bg-[#0b1410] p-4 font-sans text-[0.78rem] leading-relaxed text-[#d9f5e3] ring-1 ring-wa/20"
+              className="mt-2 overflow-hidden whitespace-pre-wrap break-words rounded-2xl bg-[#E7F7E4] p-4 font-sans text-[0.78rem] leading-relaxed text-[#17351f] ring-1 ring-wa/20"
             >
               {message}
             </motion.pre>
@@ -491,15 +543,15 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
       </div>
 
       <div
-        className="shrink-0 border-t border-white/[0.07] bg-ink-2/95 px-5 pt-4 backdrop-blur sm:px-6"
+        className="shrink-0 border-t border-choco/15 bg-warm px-5 pt-4 backdrop-blur sm:px-6"
         style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
       >
         <button
           type="button"
           onClick={submit}
-          className="flex w-full items-center justify-center gap-2.5 rounded-full bg-wa px-5 py-3.5 text-[0.78rem] font-extrabold uppercase tracking-[0.04em] sm:py-4 sm:text-[0.85rem] sm:tracking-[0.08em] text-[#062b14] shadow-[0_12px_32px_-12px_rgba(37,211,102,0.8)] transition hover:brightness-105 active:scale-[0.98]"
+          className="flex w-full items-center justify-center gap-2.5 rounded-full bg-wa px-5 py-3.5 text-[0.82rem] font-extrabold uppercase tracking-[0.01em] sm:py-4 sm:text-[0.9rem] text-[#062b14] shadow-[0_12px_32px_-12px_rgba(37,211,102,0.8)] transition hover:brightness-105 active:scale-[0.98]"
         >
-          <WhatsAppIcon size={20} className="shrink-0" /> Confirmar pedido por WhatsApp
+          <WhatsAppIcon size={20} className="shrink-0" /> Finalizar pedido por WhatsApp
         </button>
         <p className="mt-2.5 text-center text-[0.7rem] leading-snug text-mist">
           Se abre WhatsApp con tu pedido listo. El pedido se confirma cuando envíes el mensaje.
@@ -524,12 +576,12 @@ function Field({
 }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={`field-${id}`} className="mb-1.5 flex items-center justify-between text-[0.78rem] font-semibold text-cream/90">
+      <label htmlFor={`field-${id}`} className="mb-1.5 flex items-center justify-between text-[0.78rem] font-semibold text-choco-dark">
         {label}
-        {optional && <span className="font-normal text-mist/70">Opcional</span>}
+        {optional && <span className="font-normal text-mist">Opcional</span>}
       </label>
       {children}
-      {error && <p className="mt-1.5 text-[0.75rem] text-[#f7a3c3]">{error}</p>}
+      {error && <p className="mt-1.5 text-[0.78rem] font-medium text-[#a3261b]">{error}</p>}
     </div>
   );
 }
@@ -552,15 +604,15 @@ function SentStep({ onBack }: { onBack: () => void }) {
       >
         <CheckCircle2 size={38} strokeWidth={1.5} />
       </motion.span>
-      <p className="mt-6 font-display text-[2rem] leading-tight text-cream">Abrimos WhatsApp con tu pedido</p>
+      <p className="mt-6 font-display text-[2rem] leading-tight text-choco-dark">Abrimos WhatsApp con tu pedido</p>
       <p className="mt-3 max-w-xs text-sm leading-relaxed text-mist">
-        Tu pedido se confirma cuando envíes el mensaje. {business.name} te va a responder por ahí con la confirmación.
+        Tu pedido se confirma cuando envíes el mensaje. {brand.name} te va a responder por ahí con la confirmación.
       </p>
 
       <div className="mt-8 flex w-full max-w-xs flex-col gap-2.5">
         {items.length > 0 && (
           <a
-            href={whatsappUrl(business.whatsapp, message)}
+            href={whatsappUrl(brand.whatsapp, message)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex h-12 items-center justify-center gap-2 rounded-full bg-wa text-sm font-bold text-[#062b14]"
@@ -575,11 +627,11 @@ function SentStep({ onBack }: { onBack: () => void }) {
             onBack();
             closeCart();
           }}
-          className="h-12 rounded-full border border-white/15 text-sm font-semibold text-cream transition hover:bg-white/[0.05]"
+          className="h-12 rounded-full border border-choco/15 text-sm font-semibold text-choco-dark transition hover:bg-choco/[0.05]"
         >
           Ya lo envié · Vaciar carrito
         </button>
-        <button type="button" onClick={onBack} className="h-10 text-[0.8rem] text-mist hover:text-cream">
+        <button type="button" onClick={onBack} className="h-10 text-[0.8rem] text-mist hover:text-choco-dark">
           Volver al pedido
         </button>
       </div>

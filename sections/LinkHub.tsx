@@ -1,205 +1,123 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, BookOpen, Clock, Gift, MapPin, Star, Truck } from "lucide-react";
+import { ArrowRight, Bike, BookOpen, Gift, Leaf, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 import { InstagramIcon, WhatsAppIcon } from "@/components/BrandIcons";
 import { Logo } from "@/components/Logo";
 import { SmartImage } from "@/components/SmartImage";
-import { DemoBadge } from "@/components/DemoBadge";
-import { PHOTOS, business } from "@/data/config";
+import { PHOTOS, brand } from "@/data/brand";
 import { scrollToId } from "@/hooks/useUi";
-import { whatsappUrl } from "@/lib/order";
-
-type Accent = "blue" | "pink" | "gold" | "choco" | "wa";
+import { inquiryUrl } from "@/lib/order";
 
 interface LinkItem {
   title: string;
   subtitle: string;
   icon: ReactNode;
-  accent: Accent;
-  onClick?: () => void;
-  href?: string;
+  /** id de sección o URL externa */
+  to: string;
+  featured?: boolean;
 }
 
-const accentStyles: Record<Accent, string> = {
-  blue: "bg-brand-blue/15 text-brand-blue ring-brand-blue/30",
-  pink: "bg-brand-pink/15 text-brand-pink ring-brand-pink/30",
-  gold: "bg-gold/15 text-gold ring-gold/30",
-  choco: "bg-choco/25 text-[#d6a98c] ring-choco/50",
-  wa: "bg-wa/12 text-wa ring-wa/30",
-};
-
-const glowStyles: Record<Accent, string> = {
-  blue: "group-hover:shadow-[0_0_40px_-12px_rgba(22,139,210,0.7)]",
-  pink: "group-hover:shadow-[0_0_40px_-12px_rgba(233,91,145,0.7)]",
-  gold: "group-hover:shadow-[0_0_40px_-12px_rgba(215,173,85,0.6)]",
-  choco: "group-hover:shadow-[0_0_40px_-12px_rgba(160,110,80,0.7)]",
-  wa: "group-hover:shadow-[0_0_40px_-12px_rgba(37,211,102,0.55)]",
-};
+const links: LinkItem[] = [
+  { title: "Nuestra carta", subtitle: "Conocé todos nuestros sabores.", icon: <BookOpen size={22} strokeWidth={1.6} />, to: "carta" },
+  { title: "Pedir delivery", subtitle: "Elegí tus favoritos y recibilos en casa.", icon: <Bike size={24} strokeWidth={1.6} />, to: "delivery", featured: true },
+  { title: "Promociones", subtitle: "Descubrí nuestras propuestas especiales.", icon: <Gift size={22} strokeWidth={1.6} />, to: "promociones" },
+  { title: "Opciones especiales", subtitle: "Sin TACC, dietéticos y veganos.", icon: <Leaf size={22} strokeWidth={1.6} />, to: "opciones" },
+  { title: "Instagram", subtitle: "Seguinos y descubrí nuestras novedades.", icon: <InstagramIcon size={22} />, to: brand.instagram.url },
+  { title: "Cómo llegar", subtitle: "Encontranos en Virreyes.", icon: <MapPin size={22} strokeWidth={1.6} />, to: brand.mapsUrl },
+  { title: "WhatsApp", subtitle: "Hacé tu pedido o consultanos.", icon: <WhatsAppIcon size={22} />, to: inquiryUrl() },
+];
 
 export function LinkHub() {
-  const links: LinkItem[] = [
-    {
-      title: "Nuestra carta",
-      subtitle: "Descubrí todos nuestros sabores.",
-      icon: <BookOpen size={20} strokeWidth={1.6} />,
-      accent: "blue",
-      onClick: () => scrollToId("carta"),
-    },
-    {
-      title: "Pedir delivery",
-      subtitle: "Elegí tus favoritos y recibilos en casa.",
-      icon: <Truck size={20} strokeWidth={1.6} />,
-      accent: "pink",
-      onClick: () => scrollToId("delivery"),
-    },
-    {
-      title: "Promociones",
-      subtitle: "Conocé nuestras propuestas especiales.",
-      icon: <Gift size={20} strokeWidth={1.6} />,
-      accent: "gold",
-      onClick: () => scrollToId("promociones"),
-    },
-    {
-      title: "Dejar una reseña",
-      subtitle: "Contanos tu experiencia en Google.",
-      icon: <Star size={20} strokeWidth={1.6} />,
-      accent: "choco",
-      href: business.googleReviewUrl,
-    },
-    {
-      title: "Instagram",
-      subtitle: "Seguinos y conocé nuestras novedades.",
-      icon: <InstagramIcon size={20} />,
-      accent: "pink",
-      href: business.instagram.url,
-    },
-    {
-      title: "WhatsApp",
-      subtitle: "Estamos para ayudarte.",
-      icon: <WhatsAppIcon size={20} />,
-      accent: "wa",
-      href: whatsappUrl(business.whatsapp, `¡Hola ${business.name}! Quería hacer una consulta.`),
-    },
-  ];
-
   return (
-    <section id="inicio" className="relative isolate overflow-hidden">
-      {/* Fondo fotográfico + iluminación */}
-      <div className="absolute inset-0 -z-10">
+    <section id="inicio" className="relative lg:grid lg:min-h-[100svh] lg:grid-cols-2">
+      {/* Foto + marca */}
+      <div className="relative isolate flex min-h-[max(74svh,34rem)] flex-col justify-between overflow-hidden bg-choco px-5 pb-14 pt-[calc(env(safe-area-inset-top)+1rem)] sm:px-8 lg:min-h-full lg:p-12">
         <SmartImage
           image={PHOTOS.hero}
-          alt=""
-          width={1400}
-          sizes="100vw"
+          alt="Cucurucho de helado artesanal"
+          width={1100}
+          sizes="(max-width: 1024px) 100vw, 50vw"
           priority
-          className="h-full w-full"
-          imgClassName="scale-110 object-center opacity-40"
+          className="!absolute inset-0 -z-20"
+          imgClassName="object-[50%_30%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/80 to-ink" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_0%,rgba(9,10,16,0.6)_70%)]" />
-        <div className="ambient animate-float-slow -left-24 top-10 h-80 w-80 bg-brand-blue" />
-        <div
-          className="ambient animate-float-slow -right-24 top-64 h-80 w-80 bg-brand-pink"
-          style={{ animationDelay: "-4s" }}
-        />
-      </div>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-choco-dark from-15% via-choco-dark/75 via-45% to-transparent to-75%" />
 
-      <div className="mx-auto grid min-h-[100svh] max-w-6xl grid-cols-1 content-center items-center gap-8 px-4 pb-12 pt-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-28">
-        {/* Marca */}
+        <Logo height={68} className="self-start" />
+
         <motion.div
           initial={{ y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left"
+          animate={{ y: 0 }}
+          transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="relative">
-            <div className="absolute inset-0 -z-10 rounded-full bg-gold/20 blur-2xl" />
-            <Logo size={104} className="h-[84px] w-[84px] sm:h-[104px] sm:w-[104px] drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]" />
-          </div>
-
-          <h1 className="mt-5 font-display text-[clamp(2.5rem,13.5vw,3.4rem)] font-medium uppercase leading-none tracking-[0.1em] sm:mt-7 sm:tracking-[0.12em] text-cream sm:text-7xl">
-            {business.name}
-          </h1>
-
-          <div className="mt-3 flex items-center gap-2.5 sm:mt-4 sm:gap-3">
-            <span className="h-px w-5 bg-gold/70 sm:w-8" />
-            <span className="whitespace-nowrap text-[0.66rem] font-semibold uppercase tracking-[0.3em] sm:text-[0.7rem] sm:tracking-[0.42em] text-gold">
-              {business.tagline}
-            </span>
-            <span className="h-px w-5 bg-gold/70 sm:w-8" />
-          </div>
-
-          <p className="mt-5 max-w-md text-balance font-display text-[1.6rem] sm:mt-8 italic leading-tight text-cream sm:text-4xl">
-            “{business.headline}”
+          <p className="text-[0.92rem] font-medium leading-snug text-cream">
+            <span className="uppercase">{brand.tagline}</span>
+            <br />
+            {brand.area}
           </p>
-          <p className="mt-3 max-w-sm text-balance text-[0.9rem] sm:mt-4 sm:text-[0.95rem] leading-relaxed text-mist">{business.subheadline}</p>
-
-          <div className="mt-6 hidden flex-wrap items-center gap-x-5 gap-y-2 text-xs text-mist lg:flex">
-            <span className="inline-flex items-center gap-1.5">
-              <Clock size={14} className="text-gold" /> Abierto todos los días
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin size={14} className="text-gold" /> {business.address}
-            </span>
-          </div>
+          <h1 className="mt-3 max-w-xl text-balance font-display text-[clamp(2.1rem,9.6vw,3rem)] font-semibold uppercase leading-[1.04] text-cream lg:text-[clamp(2.6rem,4.3vw,4.2rem)]">
+            {brand.headline}
+          </h1>
+          <p className="mt-3 max-w-md text-pretty text-base leading-relaxed text-cream/90 sm:text-lg">{brand.subheadline}</p>
         </motion.div>
+      </div>
 
-        {/* Accesos */}
-        <div className="mx-auto w-full min-w-0 max-w-md lg:max-w-none">
-          <ul className="flex flex-col gap-2.5 sm:gap-3">
-            {links.map((link, i) => {
-              const content = (
-                <>
-                  <span
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 sm:h-12 sm:w-12 ${accentStyles[link.accent]}`}
-                  >
-                    {link.icon}
-                  </span>
-                  <span className="min-w-0 flex-1 text-left">
-                    <span className="block text-[0.8rem] font-semibold uppercase tracking-[0.14em] sm:text-[0.82rem] sm:tracking-[0.18em] text-cream">
-                      {link.title}
-                    </span>
-                    <span className="mt-0.5 block text-[0.8rem] leading-snug sm:text-[0.85rem] text-mist">{link.subtitle}</span>
-                  </span>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 text-mist transition-all duration-300 group-hover:border-gold/50 group-hover:bg-gold group-hover:text-ink">
-                    <ArrowUpRight size={16} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
-                  </span>
-                </>
-              );
-              const cls = `group flex w-full items-center gap-3 rounded-[1.35rem] glass p-3 pr-3.5 sm:gap-4 sm:p-3.5 sm:pr-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/20 active:scale-[0.985] ${glowStyles[link.accent]}`;
-              return (
-                <motion.li
-                  key={link.title}
-                  initial={{ y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.35 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {link.href ? (
-                    <a href={link.href} target="_blank" rel="noopener noreferrer" className={cls}>
-                      {content}
-                    </a>
-                  ) : (
-                    <button type="button" onClick={link.onClick} className={cls}>
-                      {content}
-                    </button>
-                  )}
-                </motion.li>
-              );
-            })}
-          </ul>
-
-          <div
-            className="mt-6 flex flex-col items-center gap-3 text-center lg:hidden"
-          >
-            <p className="inline-flex items-center gap-1.5 text-xs text-mist">
-              <MapPin size={13} className="text-gold" /> {business.address}
-            </p>
-            <DemoBadge />
-          </div>
-        </div>
+      {/* Accesos */}
+      <div className="relative -mt-7 rounded-t-[1.75rem] bg-warm px-4 pb-10 pt-5 sm:px-8 lg:mt-0 lg:flex lg:flex-col lg:justify-center lg:rounded-none lg:px-12 lg:pb-12 lg:pt-24">
+        <ul className="mx-auto grid w-full max-w-xl grid-cols-2 gap-2.5 sm:gap-3">
+          {links.map((link, i) => (
+            <motion.li
+              key={link.title}
+              initial={{ y: 14 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.5, delay: 0.15 + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+              className={link.featured ? "order-first col-span-2" : ""}
+            >
+              <HubLink link={link} />
+            </motion.li>
+          ))}
+        </ul>
       </div>
     </section>
+  );
+}
+
+function HubLink({ link }: { link: LinkItem }) {
+  const external = link.to.startsWith("http");
+  const cls = `group flex h-full w-full text-left transition-all duration-300 active:scale-[0.98] ${
+    link.featured
+      ? "items-center gap-4 rounded-[1.4rem] bg-choco p-5 text-cream shadow-[0_18px_36px_-18px_rgba(84,36,22,0.9)] hover:bg-choco-dark sm:p-6"
+      : "flex-col items-start gap-3 rounded-[1.25rem] card p-4 text-choco hover:border-caramel/50 hover:bg-cream"
+  }`;
+  const content = (
+    <>
+      <span
+        className={`flex shrink-0 items-center justify-center rounded-full ${
+          link.featured ? "h-14 w-14 bg-beige text-choco" : "h-11 w-11 bg-beige/50 text-choco"
+        }`}
+      >
+        {link.icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={`block font-display font-semibold leading-tight ${link.featured ? "text-[1.6rem]" : "text-[1.12rem] sm:text-xl"}`}>
+          {link.title}
+        </span>
+        <span className={`mt-1 block leading-snug ${link.featured ? "text-[0.95rem] text-beige" : "text-[0.84rem] text-mist"}`}>
+          {link.subtitle}
+        </span>
+      </span>
+      {link.featured && <ArrowRight size={22} className="shrink-0 text-beige transition-transform duration-300 group-hover:translate-x-1" />}
+    </>
+  );
+  return external ? (
+    <a href={link.to} target="_blank" rel="noopener noreferrer" className={cls}>
+      {content}
+    </a>
+  ) : (
+    <button type="button" onClick={() => scrollToId(link.to)} className={cls}>
+      {content}
+    </button>
   );
 }

@@ -1,177 +1,145 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { IceCreamCone, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { FlavorCard } from "@/components/FlavorCard";
+import { FeaturedFlavorCard, FlavorCard } from "@/components/FlavorCard";
 import { SectionHeading } from "@/components/SectionHeading";
-import { categories, flavors } from "@/data/config";
+import { categories, flavors } from "@/data/flavors";
 import { useStore } from "@/hooks/useStore";
+import { scrollToId } from "@/hooks/useUi";
 import { normalize } from "@/lib/format";
 import type { Flavor, FlavorCategory } from "@/lib/types";
 
 type Filter = "todos" | FlavorCategory;
 
+const chips: { id: Filter; label: string }[] = [
+  { id: "todos", label: "Todos" },
+  ...categories.map((c) => ({ id: c.id, label: c.short })),
+];
+
 export function MenuSection() {
-  const { openOrder } = useStore();
+  const { openOrder, items } = useStore();
   const [filter, setFilter] = useState<Filter>("todos");
   const [query, setQuery] = useState("");
 
+  const inCart = useMemo(() => new Set(items.flatMap((i) => i.flavors)), [items]);
   const q = normalize(query);
-  const filtered = useMemo(
+
+  const groups = useMemo(
     () =>
-      flavors.filter(
-        (f) =>
-          (filter === "todos" || f.category === filter) &&
-          (!q || normalize(f.name).includes(q) || normalize(f.description).includes(q)),
-      ),
+      categories
+        .filter((c) => filter === "todos" || c.id === filter)
+        .map((c) => ({
+          ...c,
+          items: flavors.filter((f) => f.category === c.id && (!q || normalize(f.name).includes(q))),
+        }))
+        .filter((g) => g.items.length > 0),
     [filter, q],
   );
 
-  const grouped = filter === "todos" && !q;
   const onAdd = (f: Flavor) => openOrder({ kind: "choose", preset: [f.id] });
 
-  const chips: { id: Filter; label: string; count: number }[] = [
-    { id: "todos", label: "Todos", count: flavors.length },
-    ...categories.map((c) => ({
-      id: c.id as Filter,
-      label: c.short,
-      count: flavors.filter((f) => f.category === c.id).length,
-    })),
-  ];
+  const pick = (id: Filter) => {
+    setFilter(id);
+    // Si el usuario ya bajó por la lista, lo lleva al comienzo de los resultados.
+    const top = document.getElementById("sabores")?.getBoundingClientRect().top ?? 0;
+    if (top < 0) scrollToId("sabores");
+  };
 
   return (
-    <section id="carta" className="relative py-14 sm:py-28">
-      <div className="ambient left-[-10%] top-40 h-96 w-96 bg-brand-blue/60" />
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="Nuestra carta"
-          title="Sabores hechos para quedarse."
-          description="Cremas, frutales y especiales de la casa. Tocá un sabor para sumarlo a tu pedido."
-        />
+    <section id="carta" className="bg-cream py-14 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionHeading title="Nuestros sabores" description="Tocá un sabor, elegí la presentación y sumalo a tu pedido." />
+      </div>
 
-        {/* Buscador + filtros */}
-        <div className="sticky top-16 z-20 -mx-4 mb-8 bg-ink/80 px-4 py-3 backdrop-blur-xl sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <label className="relative block w-full sm:max-w-xs">
-              <span className="sr-only">Buscar sabores</span>
-              <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mist" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar un sabor…"
-                className="field !rounded-full !py-2.5 !pl-11 !pr-10"
-                enterKeyHint="search"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-mist hover:bg-white/10 hover:text-cream"
-                  aria-label="Borrar búsqueda"
-                >
-                  <X size={15} />
-                </button>
-              )}
-            </label>
+      {/* Buscador + filtros */}
+      <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 border-y border-choco/10 bg-cream py-3">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 sm:px-6 md:flex-row-reverse md:items-center md:justify-between">
+          <label className="relative block w-full md:max-w-xs">
+            <span className="sr-only">Buscar sabores</span>
+            <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mist" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar un sabor"
+              className="field !rounded-full !py-2.5 !pl-11 !pr-12"
+              enterKeyHint="search"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-mist hover:text-choco"
+                aria-label="Borrar búsqueda"
+              >
+                <X size={17} />
+              </button>
+            )}
+          </label>
 
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Categorías">
-              {chips.map((c) => {
-                const active = filter === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setFilter(c.id)}
-                    className={`relative shrink-0 rounded-full px-4 py-2 text-[0.8rem] font-semibold transition-colors ${
-                      active ? "text-ink" : "text-mist hover:text-cream"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="menu-chip"
-                        className="absolute inset-0 rounded-full bg-cream"
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      />
-                    )}
-                    {!active && <span className="absolute inset-0 rounded-full border border-white/10" />}
-                    <span className="relative">
-                      {c.label} <span className={active ? "text-ink/50" : "text-mist/60"}>{c.count}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0" role="group" aria-label="Filtrar por categoría">
+            {chips.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={filter === c.id}
+                onClick={() => pick(c.id)}
+                className={`h-10 shrink-0 rounded-full px-4 text-[0.88rem] font-semibold transition-colors ${
+                  filter === c.id ? "bg-choco text-cream" : "bg-beige/45 text-choco hover:bg-beige"
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
           </div>
         </div>
+      </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${filter}-${q}`}
-            initial={{ y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {filtered.length === 0 ? (
-              <div className="mx-auto flex max-w-sm flex-col items-center rounded-3xl glass px-6 py-12 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-pink/15 text-brand-pink">
-                  <IceCreamCone size={26} strokeWidth={1.5} />
-                </span>
-                <p className="mt-4 font-display text-2xl text-cream">No encontramos ese sabor</p>
-                <p className="mt-1.5 text-sm text-mist">Probá con otra palabra o mirá la carta completa.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setFilter("todos");
-                  }}
-                  className="mt-5 rounded-full bg-cream px-5 py-2.5 text-sm font-semibold text-ink"
-                >
-                  Ver todos los sabores
-                </button>
-              </div>
-            ) : grouped ? (
-              <div className="flex flex-col gap-14">
-                {categories.map((cat) => (
-                  <div key={cat.id}>
-                    <div className="mb-5 flex items-end justify-between gap-4">
-                      <h3 className="font-display text-[1.9rem] font-medium leading-none text-cream sm:text-4xl">
-                        {cat.label}
-                      </h3>
-                      <span className="mb-1 h-px flex-1 bg-gradient-to-r from-gold/40 to-transparent" />
-                    </div>
-                    <FlavorGrid items={flavors.filter((f) => f.category === cat.id)} onAdd={onAdd} />
+      <div id="sabores" className="mx-auto max-w-6xl scroll-mt-48 px-4 pt-8 sm:px-6 sm:pt-12 md:scroll-mt-32">
+        {groups.length === 0 ? (
+          <div className="max-w-md py-10">
+            <p className="font-display text-2xl font-semibold text-choco">No encontramos ese sabor</p>
+            <p className="mt-2 text-mist">Probá con otra palabra o mirá la carta completa.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setFilter("todos");
+              }}
+              className="mt-5 h-12 rounded-full bg-choco px-6 text-sm font-semibold text-cream"
+            >
+              Ver todos los sabores
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-12 sm:gap-16">
+            {groups.map((g) => (
+              <div key={g.id}>
+                <h3 className="mb-4 font-display text-[1.6rem] font-semibold leading-tight text-choco sm:mb-6 sm:text-4xl">{g.label}</h3>
+                {g.id === "especiales" ? (
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-4">
+                    {g.items.map((f, i) => {
+                      const large = i === 0 && g.items.length === 5;
+                      return (
+                        <div key={f.id} className={large ? "col-span-2 md:row-span-2" : ""}>
+                          <FeaturedFlavorCard flavor={f} inCart={inCart.has(f.id)} onAdd={onAdd} large={large} />
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+                    {g.items.map((f) => (
+                      <FlavorCard key={f.id} flavor={f} inCart={inCart.has(f.id)} onAdd={onAdd} />
+                    ))}
+                  </div>
+                )}
               </div>
-            ) : (
-              <FlavorGrid items={filtered} onAdd={onAdd} />
-            )}
-          </motion.div>
-        </AnimatePresence>
+            ))}
+          </div>
+        )}
       </div>
     </section>
-  );
-}
-
-function FlavorGrid({ items, onAdd }: { items: Flavor[]; onAdd: (f: Flavor) => void }) {
-  return (
-    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-      {items.map((f, i) => (
-        <motion.div
-          key={f.id}
-          initial={{ y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 0.55, delay: (i % 4) * 0.06, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <FlavorCard flavor={f} onAdd={onAdd} />
-        </motion.div>
-      ))}
-    </div>
   );
 }

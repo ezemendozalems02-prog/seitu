@@ -1,76 +1,57 @@
-import { Clock, MapPin } from "lucide-react";
+"use client";
+
 import { InstagramIcon, WhatsAppIcon } from "@/components/BrandIcons";
 import { Logo } from "@/components/Logo";
-import { business } from "@/data/config";
-import { whatsappUrl } from "@/lib/order";
+import { brand } from "@/data/brand";
+import { DEMO_PRICES } from "@/data/config";
+import { scrollToId } from "@/hooks/useUi";
+import { inquiryUrl } from "@/lib/order";
+
+const sections = [
+  { id: "carta", label: "Carta" },
+  { id: "delivery", label: "Delivery" },
+  { id: "promociones", label: "Promociones" },
+];
+
+const linkClass = "inline-flex min-h-11 items-center gap-2.5 text-beige transition hover:text-cream";
 
 export function Footer() {
   return (
-    <footer className="relative border-t border-white/[0.06] pb-32 pt-16 md:pb-14">
+    <footer className="bg-choco-dark pb-32 pt-14 text-cream md:pb-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.3fr_1fr_1fr]">
-          <div>
-            <div className="flex items-center gap-3">
-              <Logo size={52} />
-              <div>
-                <p className="font-display text-2xl uppercase tracking-[0.2em] text-cream">{business.name}</p>
-                <p className="text-[0.65rem] uppercase tracking-[0.36em] text-gold">{business.tagline}</p>
-              </div>
-            </div>
-            <p className="mt-5 max-w-xs font-display text-xl italic leading-snug text-cream/80">“{business.headline}”</p>
-          </div>
-
-          <div className="space-y-4 text-sm">
-            <p className="eyebrow">Visitanos</p>
-            <a
-              href={business.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-start gap-2.5 text-mist transition hover:text-cream"
-            >
-              <MapPin size={16} className="mt-0.5 shrink-0 text-gold" /> {business.address}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_1fr_1fr]">
+          <div className="col-span-2 md:col-span-1">
+            <Logo height={72} tone="light" />
+            <p className="mt-4 text-sm font-semibold uppercase">{brand.tagline}</p>
+            <a href={brand.mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block max-w-xs leading-relaxed text-beige transition hover:text-cream">
+              {brand.address}
             </a>
-            <div className="flex items-start gap-2.5 text-mist">
-              <Clock size={16} className="mt-0.5 shrink-0 text-gold" />
-              <ul className="space-y-1">
-                {business.hours.map((h) => (
-                  <li key={h.days}>
-                    <span className="text-cream/90">{h.days}:</span> {h.time} hs
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
-
-          <div className="space-y-4 text-sm">
-            <p className="eyebrow">Contacto</p>
-            <div className="flex flex-col gap-2.5">
-              <a
-                href={business.instagram.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 text-mist transition hover:text-cream"
-              >
-                <InstagramIcon size={17} className="text-brand-pink" /> {business.instagram.handle}
-              </a>
-              <a
-                href={whatsappUrl(business.whatsapp, `¡Hola ${business.name}! Quería hacer una consulta.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 text-mist transition hover:text-cream"
-              >
-                <WhatsAppIcon size={17} className="text-wa" /> Escribinos por WhatsApp
-              </a>
-            </div>
+          <nav className="flex flex-col items-start" aria-label="Accesos rápidos">
+            {sections.map((s) => (
+              <button key={s.id} type="button" onClick={() => scrollToId(s.id)} className={linkClass}>
+                {s.label}
+              </button>
+            ))}
+          </nav>
+          <div className="flex flex-col items-start">
+            <a href={brand.instagram.url} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              <InstagramIcon size={18} /> Instagram
+            </a>
+            <a href={inquiryUrl()} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              <WhatsAppIcon size={18} /> WhatsApp
+            </a>
           </div>
         </div>
 
-        <div className="gold-rule mt-12" />
-        <div className="mt-6 flex flex-col items-center justify-between gap-3 text-center text-[0.72rem] text-mist/80 sm:flex-row sm:text-left">
-          <p>
-            © {new Date().getFullYear()} {business.name} {business.tagline}.
+        <div className="mt-12 border-t border-cream/15 pt-6">
+          <p className="text-balance font-display text-lg uppercase leading-snug sm:text-xl">
+            {brand.name} — {brand.closing}
           </p>
-          {business.showDemoNotice && <p>Demo comercial · Productos, precios y datos de contacto ilustrativos.</p>}
+          <p className="mt-3 text-[0.82rem] text-beige/80">
+            © {new Date().getFullYear()} {brand.fullName}. Fotos ilustrativas.
+            {DEMO_PRICES && " Precios de demostración."}
+          </p>
         </div>
       </div>
     </footer>
