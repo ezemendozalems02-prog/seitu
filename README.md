@@ -31,3 +31,12 @@ npm run dev
 ```
 
 Next.js (App Router), React, TypeScript, Tailwind CSS v4, Framer Motion y Lucide.
+
+## Sei Tu Club y paneles (DEMO)
+
+- `/club`: registro, consulta por DNI, puntos, canjes e historial.
+- `/admin/sei-tu-club`: socios, compras, canjes, reglas y QR. `/admin`: variantes, sabores, promos y local.
+- Usuario y contraseña de ejemplo en `data/admin.ts`. El acceso es simulado.
+- Todo vive en `localStorage`: no es seguro y cada navegador tiene sus propios datos. No usar con clientes ni puntos reales.
+- Para producción: reemplazar `lib/loyalty-storage.ts` por un backend (base de datos, autenticación de empleados,
+  validación de clientes por WhatsApp o PIN, protección de datos, auditoría e integración con ventas). El motor está en `lib/loyalty-engine.ts`.

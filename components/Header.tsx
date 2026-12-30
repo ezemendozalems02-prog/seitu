@@ -8,6 +8,7 @@ import { Logo } from "@/components/Logo";
 import { scrollToId, useScrollY } from "@/hooks/useUi";
 
 const links = [
+  { id: "club", label: "Club" },
   { id: "carta", label: "Carta" },
   { id: "delivery", label: "Delivery" },
   { id: "promociones", label: "Promos" },
@@ -23,7 +24,8 @@ export function Header() {
 
   const go = (id: string) => {
     setMenuOpen(false);
-    scrollToId(id);
+    if (id === "club") window.location.assign("/club");
+    else scrollToId(id);
   };
 
   return (

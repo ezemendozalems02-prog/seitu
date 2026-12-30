@@ -144,6 +144,7 @@ export function buildWhatsAppMessage(
   items: CartItem[],
   customer: CustomerData,
   mode: DeliveryMode,
+  clubMember = "",
 ): string {
   const subtotal = cartSubtotal(items);
   const shipping = shippingCost(mode, subtotal);
@@ -165,6 +166,7 @@ export function buildWhatsAppMessage(
     lines.push(`*Retira en:* ${brand.address}`);
   }
 
+  if (clubMember) lines.push(`*Socio Sei Tu Club:* ${clubMember}`);
   lines.push("");
   lines.push("*PEDIDO*");
   items.forEach((item) => {

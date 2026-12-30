@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Bike, BookOpen, ChevronRight, Gift, Leaf, Star } from "lucide-react";
+import { Bike, BookOpen, ChevronRight, Crown, Gift, Leaf, Star } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { GoogleIcon, InstagramIcon, WhatsAppIcon } from "@/components/BrandIcons";
 import { Logo } from "@/components/Logo";
@@ -64,7 +65,20 @@ export function LinkHub() {
         <p className="mt-4 text-pretty text-[0.98rem] leading-snug text-cream">{brand.headline}</p>
       </motion.div>
 
-      <ul className="mt-6 grid w-full max-w-[27rem] gap-2.5">
+      <Link
+        href="/club"
+        className="mt-6 block w-full max-w-[27rem] rounded-[1.6rem] bg-[linear-gradient(135deg,#6a3020,#35170f)] p-4 text-center shadow-[0_18px_36px_-18px_rgba(0,0,0,0.9)] ring-1 ring-gold transition hover:-translate-y-0.5 active:scale-[0.98]"
+      >
+        <span className="flex items-center justify-center gap-2 font-display text-2xl font-semibold text-gold">
+          <Crown size={22} strokeWidth={1.8} /> SEI TU CLUB
+        </span>
+        <span className="mt-1 block text-pretty text-[0.85rem] leading-snug text-cream">
+          Cada compra tiene su recompensa. Sumá puntos y disfrutá beneficios exclusivos.
+        </span>
+        <span className="mt-3 inline-flex h-10 items-center rounded-full bg-gold px-5 text-xs font-bold text-choco-dark">CONSULTAR MIS PUNTOS</span>
+      </Link>
+
+      <ul className="mt-2.5 grid w-full max-w-[27rem] gap-2.5">
         {links.map((link, i) => (
           <motion.li
             key={link.title}

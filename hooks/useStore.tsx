@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   createContext,
   useCallback,
   useContext,
@@ -21,6 +22,7 @@ import {
   setItemQty,
   shippingCost,
 } from "@/lib/order";
+import { applyCatalog } from "@/lib/catalog";
 
 const STORAGE_KEY = "sei-tu-virreyes:cart:v1";
 
@@ -43,6 +45,9 @@ interface StoreValue {
   setMode: (m: DeliveryMode) => void;
   customer: CustomerData;
   setCustomer: (c: CustomerData) => void;
+  /** Número de socio identificado en el checkout (vacío = ninguno). No suma puntos. */
+  clubMember: string;
+  setClubMember: (code: string) => void;
   addItem: (input: Omit<CartItem, "key">) => void;
   updateItem: (key: string, input: Omit<CartItem, "key">) => void;
   setQty: (key: string, qty: number) => void;
@@ -73,14 +78,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<DeliveryMode>("delivery");
   const [customer, setCustomer] = useState<CustomerData>(emptyCustomer);
   const [cartOpen, setCartOpen] = useState(false);
+  const [clubMember, setClubMember] = useState("");
   const [order, setOrder] = useState<OrderRequest | null>(null);
   const [orderNonce, setOrderNonce] = useState(0);
   const [cartNonce, setCartNonce] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
+  const [catalogKey, setCatalogKey] = useState(0);
 
   // Carga el carrito guardado (localStorage) una vez montado.
   useEffect(() => {
+    // Cambios del panel de ejemplo: si los hay, se vuelve a montar la página con la carta nueva.
+    if (applyCatalog()) setCatalogKey(1);
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -150,6 +159,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setMode,
       customer,
       setCustomer,
+      clubMember,
+      setClubMember,
       addItem,
       updateItem,
       setQty,
@@ -175,9 +186,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast,
       dismissToast,
     };
-  }, [items, hydrated, bump, mode, customer, cartOpen, order, orderNonce, cartNonce, toasts, addItem, updateItem, setQty, removeItem, clearCart, toast, dismissToast]);
+  }, [items, hydrated, bump, mode, customer, clubMember, cartOpen, order, orderNonce, cartNonce, toasts, addItem, updateItem, setQty, removeItem, clearCart, toast, dismissToast]);
 
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+  return <StoreContext.Provider value={value}>
+      <Fragment key={catalogKey}>{children}</Fragment>
+    </StoreContext.Provider>;
 }
 
 export function useStore(): StoreValue {

@@ -1,5 +1,6 @@
 "use client";
 
+import { ClubCheckout } from "@/components/loyalty/ClubCheckout";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -328,10 +329,11 @@ function Summary({
 /* ------------------------------------------------------------------ */
 
 function CheckoutStep({ onSent }: { onSent: () => void }) {
-  const { items, subtotal, shipping, total, mode, setMode, customer, setCustomer } = useStore();
+  const { items, subtotal, shipping, total, mode, setMode, customer, setCustomer, setClubMember } = useStore();
   const [errors, setErrors] = useState<CustomerErrors>({});
   const [showPreview, setShowPreview] = useState(false);
-  const message = buildWhatsAppMessage(items, customer, mode);
+  const { clubMember } = useStore();
+  const message = buildWhatsAppMessage(items, customer, mode, clubMember);
 
   const update = (field: keyof CustomerData, value: string) => {
     setCustomer({ ...customer, [field]: value });
@@ -501,6 +503,8 @@ function CheckoutStep({ onSent }: { onSent: () => void }) {
           </Field>
         </div>
 
+        <ClubCheckout onMember={setClubMember} />
+
         {/* Resumen */}
         <div className="mt-6 rounded-2xl card p-4">
           <p className="mb-3 font-display text-xl font-semibold text-choco-dark">Resumen</p>
@@ -592,7 +596,8 @@ function Field({
 
 function SentStep({ onBack }: { onBack: () => void }) {
   const { items, customer, mode, clearCart, closeCart } = useStore();
-  const message = buildWhatsAppMessage(items, customer, mode);
+  const { clubMember } = useStore();
+  const message = buildWhatsAppMessage(items, customer, mode, clubMember);
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-7 pb-12 text-center">
